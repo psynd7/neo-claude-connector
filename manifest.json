@@ -1,0 +1,101 @@
+{
+  "manifest_version": "0.3",
+  "name": "neo-library",
+  "display_name": "NEO Library",
+  "version": "1.2.0",
+  "description": "Read, search and discuss the books you write in NEO, Hugh Howey's free writing app.",
+  "long_description": "Reads the plain-file library that NEO (https://hughhowey.com/neo/) keeps on your computer: your shelves, books, chapters, notes, outline cards and Darlings. Claude can list your books, read chapters or a whole manuscript, and search across everything you've written. If you switch on \"Allow adding chapters\", Claude can also add a new chapter to a book. It never edits or deletes existing chapters. Everything stays on your computer.\n\nOpen source (MIT): https://github.com/psynd7/neo-claude-connector. An independent project, not made or endorsed by Hugh Howey or Anthropic.",
+  "author": {
+    "name": "Paul Sinyinda",
+    "url": "https://github.com/psynd7"
+  },
+  "homepage": "https://github.com/psynd7/neo-claude-connector",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "NEO_LIBRARY_DIR": "${user_config.library_dir}",
+        "NEO_ALLOW_WRITES": "${user_config.allow_writes}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "neo_list_books",
+      "description": "List shelves and books with word counts"
+    },
+    {
+      "name": "neo_get_book",
+      "description": "A book's details and table of contents"
+    },
+    {
+      "name": "neo_read_chapter",
+      "description": "Read one chapter"
+    },
+    {
+      "name": "neo_read_manuscript",
+      "description": "Read a whole book or a range of chapters"
+    },
+    {
+      "name": "neo_read_notes",
+      "description": "Read notes, outline, cards, placeholders and Darlings"
+    },
+    {
+      "name": "neo_search",
+      "description": "Search one book or the whole library"
+    },
+    {
+      "name": "neo_add_chapter",
+      "description": "Add a new chapter (only when allowed in settings)"
+    }
+  ],
+  "user_config": {
+    "library_dir": {
+      "type": "directory",
+      "title": "NEO library folder",
+      "description": "Leave empty to find it automatically (usually Documents/NEO Library). In NEO, File → Library Folder… shows where yours is.",
+      "required": false,
+      "default": ""
+    },
+    "allow_writes": {
+      "type": "boolean",
+      "title": "Allow adding chapters",
+      "description": "Let Claude add new chapters to your books. Existing chapters are never changed.",
+      "required": false,
+      "default": false
+    }
+  },
+  "keywords": [
+    "neo",
+    "writing",
+    "novel",
+    "manuscript",
+    "hugh howey"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/psynd7/neo-claude-connector"
+  },
+  "documentation": "https://github.com/psynd7/neo-claude-connector#readme",
+  "support": "https://github.com/psynd7/neo-claude-connector/issues",
+  "icon": "assets/icon.png",
+  "privacy_policies": [
+    "https://github.com/psynd7/neo-claude-connector/blob/main/PRIVACY.md"
+  ]
+}

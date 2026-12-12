@@ -1,0 +1,38 @@
+{
+  "name": "neo-claude-connector",
+  "version": "1.2.0",
+  "description": "Connect Claude to the books you write in NEO, Hugh Howey's free writing app. Read chapters, notes and outlines, search your library, and optionally add new chapters.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/connector.test.js",
+    "pack": "npx -y @anthropic-ai/mcpb@2.1.2 pack . NEO-Library.mcpb"
+  },
+  "keywords": [
+    "neo",
+    "mcp",
+    "claude",
+    "writing",
+    "novel",
+    "manuscript",
+    "screenplay",
+    "hugh-howey",
+    "mcpb"
+  ],
+  "author": {
+    "name": "Paul Sinyinda",
+    "url": "https://github.com/psynd7"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/psynd7/neo-claude-connector.git"
+  },
+  "homepage": "https://github.com/psynd7/neo-claude-connector#readme",
+  "bugs": {
+    "url": "https://github.com/psynd7/neo-claude-connector/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
