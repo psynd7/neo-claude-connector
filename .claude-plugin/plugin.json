@@ -1,0 +1,32 @@
+{
+  "name": "neo-library",
+  "displayName": "NEO Library",
+  "version": "1.2.0",
+  "description": "Read, search and discuss the books you write in NEO, Hugh Howey's free writing app. Chapters, notes, outline cards and Darlings, straight from your computer. Optionally add new chapters.",
+  "author": {
+    "name": "psynd7",
+    "url": "https://github.com/psynd7"
+  },
+  "homepage": "https://github.com/psynd7/neo-claude-connector",
+  "repository": "https://github.com/psynd7/neo-claude-connector",
+  "license": "MIT",
+  "keywords": ["neo", "writing", "novel", "manuscript", "screenplay", "fiction", "authors", "hugh-howey"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/psynd7/neo-claude-connector#readme",
+  "supportUrl": "https://github.com/psynd7/neo-claude-connector/issues",
+  "privacyPolicyUrl": "https://github.com/psynd7/neo-claude-connector/blob/main/PRIVACY.md",
+  "userConfig": {
+    "library_dir": {
+      "type": "directory",
+      "title": "NEO library folder",
+      "description": "Leave empty to find it automatically (usually Documents/NEO Library). In NEO, File → Library Folder… shows where yours is.",
+      "default": ""
+    },
+    "allow_writes": {
+      "type": "boolean",
+      "title": "Allow adding chapters",
+      "description": "Let Claude add new chapters to your books. Existing chapters are never changed or deleted.",
+      "default": false
+    }
+  }
+}

@@ -1,0 +1,11 @@
+*.mcpb
+test/
+.github/
+.claude-plugin/
+skills/
+.mcp.json
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+.gitignore
+.mcpbignore
