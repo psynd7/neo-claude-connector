@@ -1,6 +1,6 @@
 ---
 name: neo-library
-description: Use when the writer asks about their NEO books — reading, summarising, critiquing, searching or continuity-checking a manuscript, chapter, outline, notes or Darlings kept in NEO (Hugh Howey's writing app), or adding a new chapter to one.
+description: Use when the writer asks about their NEO books — reading, summarising, critiquing, searching or continuity-checking a manuscript, chapter, outline, notes or Darlings kept in NEO (Hugh Howey's writing app), or creating a new book or adding a new chapter to one.
 ---
 
 # Working with a writer's NEO library
@@ -25,4 +25,5 @@ In the text the tools return, `***` is a scene break, `*word*` is italics, `[^1]
 
 - The words are the writer's. Quote them accurately and never present your rewrite as theirs.
 - Feedback is about helping them finish the book: be specific, cite the chapter, and keep their voice.
-- `neo_add_chapter` only works if the writer turned on "Allow adding chapters". Ask before using it, show the text first, and tell them where it went. It never changes existing chapters; to change one, give the writer the new text to paste into NEO themselves.
+- `neo_create_book` makes a new, empty book on a shelf; follow it with `neo_add_chapter`. Both only work if the writer turned on "Allow adding books and chapters".
+- `neo_add_chapter`: ask before using it (and before `neo_create_book`), show the text first, and tell them where it went. It never changes existing chapters; to change one, give the writer the new text to paste into NEO themselves.
