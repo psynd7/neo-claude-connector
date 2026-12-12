@@ -2,7 +2,7 @@
 
 _Last updated: 12 December 2026_
 
-NEO Library for Claude ("the connector") is free, open-source software by Paul Sinyinda. This policy explains what it does with your data.
+NEO Library for Claude ("the connector") is free, open-source software by psynd7. This policy explains what it does with your data.
 
 ## What the connector reads
 

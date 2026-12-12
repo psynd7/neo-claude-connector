@@ -149,7 +149,7 @@ test('refuses to add chapters when writing is off', async () => {
 test('creates a book on a shelf, then adds chapters to it', async () => {
   const r = JSON.parse((await call('neo_create_book', { title: 'Claude Sync Test' })).text);
   assert.match(r.created.id, /^book-claude-sync-test-[a-z0-9]+-[a-z0-9]+$/);
-  assert.equal(r.created.author, 'Paul Sinyinda');
+  assert.equal(r.created.author, 'psynd7');
   assert.equal(r.created.shelf, 'Works in Progress');
   const dir = path.join(lib, r.created.id);
   for (const f of ['book.json', 'notes.html', 'outline.html', 'darlings.json', 'stickies.json']) assert.ok(fs.existsSync(path.join(dir, f)), f);

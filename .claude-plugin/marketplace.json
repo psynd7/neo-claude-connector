@@ -1,7 +1,7 @@
 {
   "name": "neo-library-tools",
-  "description": "Paul Sinyinda's open-source tools for writers who use NEO.",
-  "owner": { "name": "Paul Sinyinda", "url": "https://github.com/psynd7" },
+  "description": "psynd7's open-source tools for writers who use NEO.",
+  "owner": { "name": "psynd7", "url": "https://github.com/psynd7" },
   "plugins": [
     {
       "name": "neo-library",

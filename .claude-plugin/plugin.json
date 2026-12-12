@@ -1,10 +1,10 @@
 {
   "name": "neo-library",
   "displayName": "NEO Library",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Read, search and discuss the books you write in NEO, Hugh Howey's free writing app. Chapters, notes, outline cards and Darlings, straight from your computer. Optionally create books and add new chapters.",
   "author": {
-    "name": "Paul Sinyinda",
+    "name": "psynd7",
     "url": "https://github.com/psynd7"
   },
   "homepage": "https://github.com/psynd7/neo-claude-connector",
