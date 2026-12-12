@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2026-12-12
+- Fixed: NEO Pocket's iCloud Drive library (`iCloud~com~hughhowey~neo~pocket/Documents/NEO Library`) was looked for one folder too high, so it was never found.
+- Fixed: an unfilled "NEO library folder" setting (`${user_config.library_dir}`) is treated as empty instead of as a folder name.
+- The library is looked up again on every request, so it's found without restarting Claude once it appears or moves.
+- Choosing the folder that holds `NEO Library` works too.
+- "Library not found" lists every folder checked and, on a Mac, how to give Claude access to protected folders.
+- New `neo_create_book` tool: makes a new, empty book on a shelf exactly as NEO does, so Claude can start a book and then add chapters.
+- The write setting is now called "Allow adding books and chapters" (same switch, `NEO_ALLOW_WRITES`).
+
 ## 1.2.0 — 2026-12-12
 - No dependencies: the server now uses only Node.js built-ins (`server/mcp.js` speaks MCP over stdio).
 - Claude plugin: `.claude-plugin/plugin.json`, a marketplace entry and a skill, so it installs in Claude Code and can be listed in Claude's directory.

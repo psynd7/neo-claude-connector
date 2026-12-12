@@ -22,38 +22,64 @@ function expandHome(p) {
   return p.startsWith('~') ? path.join(os.homedir(), p.slice(1)) : p;
 }
 
-function findLibrary() {
-  const set = expandHome((process.env.NEO_LIBRARY_DIR || '').trim());
-  if (set) return set;
-  const home = os.homedir();
-  const candidates = [
-    path.join(home, 'Documents', 'NEO Library'),
-    path.join(home, 'Library', 'Mobile Documents', 'iCloud~com~hughhowey~neo~pocket', 'Documents'),
-    path.join(home, 'NEO Library'),
-    path.join(home, 'OneDrive', 'Documents', 'NEO Library'),
-  ];
-  // NEO remembers a custom library folder in its own settings.json
-  const settingsSpots = [
-    path.join(home, 'Library', 'Application Support', 'NEO', 'settings.json'),
-    path.join(home, 'Library', 'Application Support', 'neo', 'settings.json'),
-    path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'NEO', 'settings.json'),
-    path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'neo', 'settings.json'),
-    path.join(home, '.config', 'NEO', 'settings.json'),
-    path.join(home, '.config', 'neo', 'settings.json'),
-  ];
-  for (const s of settingsSpots) {
-    try {
-      const v = JSON.parse(fs.readFileSync(s, 'utf8'));
-      if (v && v.libraryDir) candidates.unshift(v.libraryDir);
-    } catch { /* not there */ }
-  }
-  for (const c of candidates) {
-    if (fs.existsSync(path.join(c, 'library.json'))) return c;
-  }
-  return candidates[0];
+// A value the host left unfilled ("${user_config.library_dir}") counts as empty.
+function configured(v) {
+  const t = String(v || '').trim();
+  return t && !/^\$\{.*\}$/.test(t) ? expandHome(t) : '';
 }
 
-const LIB = findLibrary();
+const isLibrary = (dir) => { try { return fs.existsSync(path.join(dir, 'library.json')); } catch { return false; } };
+
+// Every place a NEO library may be, best first, with where each idea came from.
+function libraryCandidates() {
+  const home = os.homedir();
+  const out = [];
+  const add = (dir, why) => { if (dir && !out.some((c) => c.dir === dir)) out.push({ dir, why }); };
+  const set = configured(process.env.NEO_LIBRARY_DIR);
+  if (set) {
+    add(set, 'the connector setting');
+    // the folder above the library chosen by mistake (e.g. iCloud's Documents)
+    add(path.join(set, 'NEO Library'), 'inside the connector setting');
+  }
+  // NEO remembers a custom library folder (including NEO Pocket's iCloud one)
+  // in its own settings.json: File → Library Folder…
+  const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
+  for (const s of [
+    path.join(home, 'Library', 'Application Support', 'NEO', 'settings.json'),
+    path.join(home, 'Library', 'Application Support', 'neo', 'settings.json'),
+    path.join(appData, 'NEO', 'settings.json'),
+    path.join(appData, 'neo', 'settings.json'),
+    path.join(home, '.config', 'NEO', 'settings.json'),
+    path.join(home, '.config', 'neo', 'settings.json'),
+  ]) {
+    try {
+      const v = JSON.parse(fs.readFileSync(s, 'utf8'));
+      if (v && typeof v.libraryDir === 'string' && v.libraryDir) add(v.libraryDir, "NEO's own settings");
+    } catch { /* not there */ }
+  }
+  // NEO Pocket (iPhone / iPad) shares its books through this iCloud Drive folder
+  const pocket = path.join(home, 'Library', 'Mobile Documents', 'iCloud~com~hughhowey~neo~pocket', 'Documents');
+  add(path.join(pocket, 'NEO Library'), "NEO Pocket's iCloud Drive folder");
+  add(pocket, "NEO Pocket's iCloud Drive folder");
+  add(path.join(home, 'Documents', 'NEO Library'), "NEO's default folder");
+  add(path.join(home, 'Library', 'Mobile Documents', 'com~apple~CloudDocs', 'NEO Library'), 'iCloud Drive');
+  add(path.join(home, 'NEO Library'), 'the home folder');
+  add(path.join(home, 'OneDrive', 'Documents', 'NEO Library'), 'OneDrive');
+  return out;
+}
+
+function findLibrary() {
+  const list = libraryCandidates();
+  const hit = list.find((c) => isLibrary(c.dir));
+  return hit ? hit.dir : (configured(process.env.NEO_LIBRARY_DIR) || list.find((c) => c.why === "NEO's default folder").dir);
+}
+
+// Looked up again before every tool call, so a library that appears later
+// (iCloud still downloading, NEO moved it, the setting changed) is found
+// without restarting Claude.
+let LIB = findLibrary();
+function refreshLibrary() { LIB = findLibrary(); }
+
 const ALLOW_WRITES = /^(1|true|yes)$/i.test(String(process.env.NEO_ALLOW_WRITES || ''));
 
 // ---------------------------------------------------------------- reading helpers
@@ -81,9 +107,12 @@ function libraryExists() {
 }
 
 function requireLibrary() {
-  if (!libraryExists()) {
-    throw new Error(`NEO library not found at "${LIB}". Set the "NEO library folder" in the connector's settings (in NEO: File → Library Folder… shows where it is).`);
-  }
+  if (libraryExists() && isLibrary(LIB)) return;
+  const tried = libraryCandidates().map((c) => `  - ${c.dir}  (${c.why})`).join('\n');
+  const mac = process.platform === 'darwin'
+    ? '\nOn a Mac, if the folder is there but still not found, give Claude access to it: System Settings → Privacy & Security → Files and Folders (or Full Disk Access) → Claude. For NEO Pocket\'s iCloud folder, make sure it has downloaded (Finder → iCloud Drive → NEO Pocket → Download Now).'
+    : '';
+  throw new Error(`NEO library not found. Looked for library.json in:\n${tried}\n\nIn NEO, File → Library Folder… shows where yours is; put that folder in the connector's "NEO library folder" setting.${mac}`);
 }
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
@@ -260,11 +289,11 @@ function text(t) {
 function fail(err) {
   return { isError: true, content: [{ type: 'text', text: String(err && err.message ? err.message : err) }] };
 }
-const safe = (fn) => async (args) => { try { return await fn(args || {}); } catch (e) { return fail(e); } };
+const safe = (fn) => async (args) => { try { refreshLibrary(); return await fn(args || {}); } catch (e) { return fail(e); } };
 
 // ---------------------------------------------------------------- server
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const server = new Server({ name: 'neo-library', title: 'NEO Library', version: VERSION });
 
 server.registerTool('neo_list_books', {
@@ -478,7 +507,7 @@ server.registerTool('neo_search', {
   return json({ query, matches: total, shown: hits.length, hits });
 }));
 
-// ---------------------------------------------------------------- the one write tool
+// ---------------------------------------------------------------- the write tools
 
 function textToHtml(t) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -499,6 +528,91 @@ function writeAtomic(file, data) {
   fs.renameSync(tmp, file);
 }
 
+function requireWrites() {
+  if (!ALLOW_WRITES) throw new Error('Writing is turned off. The writer can turn on "Allow adding books and chapters" in this connector\'s settings.');
+}
+
+function writeJSONSafe(file, obj) {
+  if (fs.existsSync(file)) fs.copyFileSync(file, file + '.bak');
+  writeAtomic(file, JSON.stringify(obj, null, 2));
+}
+
+// _catalog.txt, as NEO writes it: which folder is which book.
+function writeCatalog(lib) {
+  const file = path.join(LIB, '_catalog.txt');
+  if (fs.existsSync(path.join(LIB, '._catalog.txt.icloud'))) return; // still in iCloud: NEO redoes it on its next save
+  const onShelf = {};
+  for (const s of lib.shelves || []) for (const b of s.bookIds || []) onShelf[b] = s.name;
+  const lines = [];
+  for (const d of fs.readdirSync(LIB)) {
+    if (!d.startsWith('book-')) continue;
+    const m = readJSON(path.join(LIB, d, 'book.json'), null);
+    if (m) lines.push(`${m.title || 'Untitled'}  —  ${d}  —  shelf: ${onShelf[m.id || d] || '(none — removed from shelves)'}`);
+  }
+  lines.sort((a, b) => a.localeCompare(b));
+  const out = 'NEO LIBRARY CATALOG — which folder is which book\n(regenerated automatically; edits here do nothing)\n\n' + lines.join('\n') + '\n';
+  let old = null;
+  try { old = fs.readFileSync(file, 'utf8'); } catch { /* none yet */ }
+  if (old !== out) fs.writeFileSync(file, out);
+}
+
+server.registerTool('neo_create_book', {
+  title: 'Create a NEO book',
+  description: 'Create a NEW, empty book in the NEO library and put it on a shelf, laid out exactly as NEO makes one. Then add chapters with neo_add_chapter. Only available when writing is turned on in the connector settings. Ask the writer before using it.',
+  inputSchema: {
+    title: z.string().min(1).describe('Book title'),
+    author: z.string().optional().describe("Author name (default: the library's author name)"),
+    subtitle: z.string().optional(),
+    shelf: z.string().optional().describe('Shelf name (default: the first shelf; a new shelf is made if no shelf has this name)'),
+    word_goal: z.number().int().min(0).optional().describe('Word goal (default none)'),
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false },
+}, safe(async ({ title, author, subtitle, shelf, word_goal }) => {
+  requireWrites();
+  requireLibrary();
+  const libFile = path.join(LIB, 'library.json');
+  const lib = readJSON(libFile, null);
+  if (!lib) throw new Error('Could not read library.json. If the library is in iCloud, let it finish downloading and try again.');
+  const slug = String(title).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+  const id = 'book-' + (slug ? slug + '-' : '') + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  const dir = path.join(LIB, id);
+  const now = new Date().toISOString();
+  const book = {
+    id, title: title.trim(), subtitle: subtitle || '', series: '',
+    author: (author || lib.authorName || 'Anonymous').trim(),
+    wordGoal: word_goal || 0, created: now, modified: now,
+    chapterOrder: [], tabNames: { notes: 'Notes', outline: 'Outline' },
+  };
+  try {
+    fs.mkdirSync(path.join(dir, 'chapters'), { recursive: true });
+    writeAtomic(path.join(dir, 'book.json'), JSON.stringify(book, null, 2));
+    fs.writeFileSync(path.join(dir, 'notes.html'), '');
+    fs.writeFileSync(path.join(dir, 'outline.html'), '');
+    fs.writeFileSync(path.join(dir, 'darlings.json'), '[]');
+    fs.writeFileSync(path.join(dir, 'stickies.json'), '[]');
+  } catch (e) {
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* left as is */ }
+    throw e;
+  }
+  // a book on no shelf is hidden in NEO, so it always goes on one
+  lib.shelves = Array.isArray(lib.shelves) ? lib.shelves : [];
+  let target = shelf ? lib.shelves.find((s) => norm(s.name) === norm(shelf)) : lib.shelves[0];
+  if (!target) {
+    target = { id: 'shelf-' + Date.now().toString(36), name: shelf || 'Works in Progress', bookIds: [] };
+    lib.shelves.push(target);
+  }
+  target.bookIds = Array.isArray(target.bookIds) ? target.bookIds : [];
+  target.bookIds.unshift(id);
+  writeJSONSafe(libFile, lib);
+  try { writeCatalog(lib); } catch { /* NEO rewrites it on its next save */ }
+  return json({
+    created: { id, title: book.title, author: book.author, shelf: target.name },
+    library: LIB,
+    note: 'Add chapters with neo_add_chapter. NEO shows the new book when it next reads the library (reopen the library or restart NEO if it is open). In NEO Pocket\'s iCloud folder, iPhone and iPad get it once iCloud syncs.',
+  });
+}));
+
 server.registerTool('neo_add_chapter', {
   title: 'Add a chapter to a NEO book',
   description: 'Add a NEW chapter to a book (never changes existing chapters). Text is plain: one paragraph per line, *** on its own line for a scene break, *italics*. Placed at the end unless after_chapter is given. Only available when writing is turned on in the connector settings. Ask the writer before using it.',
@@ -511,7 +625,7 @@ server.registerTool('neo_add_chapter', {
   },
   annotations: { readOnlyHint: false, destructiveHint: false },
 }, safe(async ({ book, text: words, title, kind, after_chapter }) => {
-  if (!ALLOW_WRITES) throw new Error('Writing is turned off. The writer can turn on "Allow adding chapters" in this connector\'s settings.');
+  requireWrites();
   const id = resolveBook(book);
   const metaFile = path.join(LIB, id, 'book.json');
   const meta = readJSON(metaFile, null);

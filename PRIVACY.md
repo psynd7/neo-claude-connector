@@ -10,7 +10,7 @@ When Claude calls one of its tools, the connector reads files in your NEO librar
 
 ## What it writes
 
-Nothing, unless you turn on **Allow adding chapters**. Then, only when Claude adds a chapter, it writes one new chapter file in that book's `chapters` folder, updates that book's `book.json`, and keeps a `book.json.bak` copy beside it. It never changes or deletes existing chapters.
+Nothing, unless you turn on **Allow adding books and chapters**. Then, only when Claude creates a book, it makes one new book folder, adds it to a shelf in `library.json` (keeping a `library.json.bak` copy) and updates `_catalog.txt`. Only when Claude adds a chapter, it writes one new chapter file in that book's `chapters` folder, updates that book's `book.json`, and keeps a `book.json.bak` copy beside it. It never changes or deletes existing chapters.
 
 ## What it sends
 
