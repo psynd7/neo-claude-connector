@@ -20,5 +20,5 @@ Thanks for helping. Bug reports, fixes and ideas are all welcome.
 ## Releasing (maintainers)
 
 1. Raise the version in `package.json`, `manifest.json`, `.claude-plugin/plugin.json` and `VERSION` in `server/index.js`.
-2. Commit, then tag: `git tag v1.2.0 && git push --tags`.
-3. GitHub Actions builds `NEO-Library.mcpb` and attaches it to the release.
+2. Commit, then publish a release named for the version (for example `v1.2.0`) on GitHub, or push a `v*` tag.
+3. GitHub Actions runs the tests, builds `NEO-Library.mcpb` and attaches it to the release.
