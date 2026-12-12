@@ -24,8 +24,8 @@ It runs entirely on your computer. Nothing is uploaded anywhere except what Clau
 - **Read a chapter or a whole manuscript** — as clean text with chapter headings, scene breaks (`***`), *italics*, footnotes and ⚑ placeholders kept. Screenplays come out in script layout.
 - **Everything around the book** — the Notes and Outline pages, per-chapter notes pages, outline cards, loose cards, placeholders and Darlings (the passages you cut but kept).
 - **Search** — a word, phrase or regular expression across one book or every book, with the chapter it's in.
-- **Add a chapter (optional, off by default)** — Claude can add a *new* chapter to a book. It never edits or deletes anything you've written, and NEO picks the chapter up even while it's open.
-- **Finds your library by itself** — Documents/NEO Library, the iCloud library NEO uses with its iPad app, or a custom folder NEO remembers.
+- **Create a book and add chapters (optional, off by default)** — Claude can create a *new*, empty book on one of your shelves and add *new* chapters to a book. It never edits or deletes anything you've written, and NEO picks the chapter up even while it's open.
+- **Finds your library by itself** — the folder NEO remembers, NEO Pocket's iCloud Drive library (shared with your iPhone and iPad), or Documents/NEO Library. It looks again on every request, so a library that appears later is found without restarting Claude.
 - **No dependencies** — about 650 lines of readable JavaScript using only Node.js's built-ins. Nothing is downloaded when it runs.
 
 ## Installation
@@ -38,7 +38,7 @@ Pick the one that matches how you use Claude.
 2. Double-click it (or drag it onto Claude Desktop's **Settings → Extensions** window) and choose **Install**.
 3. Start a new chat and ask: *"List my NEO books."*
 
-Claude Desktop shows a warning for every extension that isn't in Anthropic's directory: that it will have access to your computer and that the developer isn't verified. That's a general notice, not something this extension does. In practice it only reads your NEO library folder, and only writes there if you turn on "Allow adding chapters". The full source is in this repository for anyone to check.
+Claude Desktop shows a warning for every extension that isn't in Anthropic's directory: that it will have access to your computer and that the developer isn't verified. That's a general notice, not something this extension does. In practice it only reads your NEO library folder, and only writes there if you turn on "Allow adding books and chapters". The full source is in this repository for anyone to check.
 
 ### Claude Code
 
@@ -74,9 +74,9 @@ Clone or download this repository, then point your app at the server. For exampl
 | Setting | What it does | Default |
 |---|---|---|
 | **NEO library folder** (`NEO_LIBRARY_DIR`) | Where your NEO library is. Leave it empty to find it automatically. In NEO, **File → Library Folder…** shows where yours is. | found automatically |
-| **Allow adding chapters** (`NEO_ALLOW_WRITES`) | Lets Claude add new chapters. Existing chapters are never changed. | off |
+| **Allow adding books and chapters** (`NEO_ALLOW_WRITES`) | Lets Claude create new books and add new chapters. Existing chapters are never changed. | off |
 
-When the folder is left empty, the connector looks in this order: the custom folder saved in NEO's own settings, `Documents/NEO Library`, NEO's iCloud folder on a Mac, `~/NEO Library`, and `OneDrive/Documents/NEO Library` on Windows.
+When the folder is left empty, the connector looks in this order: the custom folder saved in NEO's own settings (File → Library Folder…), NEO Pocket's iCloud Drive folder on a Mac (`~/Library/Mobile Documents/iCloud~com~hughhowey~neo~pocket/Documents/NEO Library`), `Documents/NEO Library`, `iCloud Drive/NEO Library`, `~/NEO Library`, and `OneDrive/Documents/NEO Library` on Windows. If you pick the folder that *holds* `NEO Library`, it finds the library inside it.
 
 ## Usage examples
 
@@ -115,6 +115,7 @@ Claude shows you the draft first and adds it as a new chapter only after you say
 | `neo_read_manuscript` | A whole book or a range of chapters | No |
 | `neo_read_notes` | Notes, Outline, chapter notes pages, cards, placeholders, Darlings | No |
 | `neo_search` | Search one book or the whole library | No |
+| `neo_create_book` | Create a new, empty book (only when allowed) | Makes one book folder the way NEO does, puts it on a shelf in `library.json` (keeping a `.bak`), and updates `_catalog.txt` |
 | `neo_add_chapter` | Add a new chapter (only when allowed) | Adds one chapter file and updates the book's chapter list |
 
 ## Privacy policy
@@ -128,7 +129,8 @@ The short version: your writing stays on your computer. This connector makes **n
 
 ## Troubleshooting
 
-- **"NEO library not found"** — open NEO, choose **File → Library Folder…** to see where your books are, and enter that folder in the extension's settings.
+- **"NEO library not found"** — the message lists every folder it checked. Open NEO, choose **File → Library Folder…** to see where your books are, and enter that folder in the extension's settings. On a Mac, if the folder is right but still not found, give Claude access in **System Settings → Privacy & Security → Files and Folders** (Documents and iCloud Drive are protected folders).
+- **Writing in NEO Pocket on iPhone or iPad** — NEO on the Mac must use NEO Pocket's iCloud Drive folder (NEO offers this once NEO Pocket has run on your phone; it's also under File → Library Folder…). New books and chapters then reach the phone when iCloud syncs.
 - **A chapter reads as empty on a Mac with iCloud** — the file may not be downloaded yet. Open the book in NEO once, or in Finder choose **Download Now** on the library folder.
 - **The new chapter doesn't show in NEO** — NEO picks it up the next time it checks the disk. Close and reopen the book if you don't want to wait.
 - **Claude Code says `node` isn't found** — install Node.js 18 or newer from [nodejs.org](https://nodejs.org). (The Claude Desktop extension doesn't need this; Claude Desktop brings its own.)
