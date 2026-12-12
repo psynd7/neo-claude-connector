@@ -164,4 +164,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in [CHANGELOG.md](CHA
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Paul Sinyinda. Free to use, change and share.
+[MIT](LICENSE) © 2026 psynd7. Free to use, change and share.

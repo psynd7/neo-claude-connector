@@ -2,7 +2,7 @@
 // NEO Library connector for Claude — an MCP server that reads (and, if allowed,
 // adds chapters to) the plain-file library of NEO, Hugh Howey's writing app.
 // NEO: https://hughhowey.com/neo/ · https://github.com/hughhowey/neo
-// This connector: https://github.com/psynd7/neo-claude-connector (MIT, Paul Sinyinda)
+// This connector: https://github.com/psynd7/neo-claude-connector (MIT, psynd7)
 //
 // Library layout (from NEO's main.js):
 //   <library>/library.json              shelves, author name, settings
@@ -293,7 +293,7 @@ const safe = (fn) => async (args) => { try { refreshLibrary(); return await fn(a
 
 // ---------------------------------------------------------------- server
 
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const server = new Server({ name: 'neo-library', title: 'NEO Library', version: VERSION });
 
 server.registerTool('neo_list_books', {

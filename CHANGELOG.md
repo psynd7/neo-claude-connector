@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 — 2026-12-12
+- Developer credited by GitHub name (psynd7) throughout.
+
 ## 1.3.0 — 2026-12-12
 - Fixed: NEO Pocket's iCloud Drive library (`iCloud~com~hughhowey~neo~pocket/Documents/NEO Library`) was looked for one folder too high, so it was never found.
 - Fixed: an unfilled "NEO library folder" setting (`${user_config.library_dir}`) is treated as empty instead of as a folder name.
