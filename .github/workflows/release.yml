@@ -1,5 +1,9 @@
 name: Release
+# Runs when a release is published on GitHub (or a v* tag is pushed) and
+# attaches the Claude Desktop installer, NEO-Library.mcpb, to the release.
 on:
+  release:
+    types: [published]
   push:
     tags: ['v*']
 permissions:
@@ -17,4 +21,3 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: NEO-Library.mcpb
-          generate_release_notes: true
